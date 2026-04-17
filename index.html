@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ailead HR Dashboard - モック</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    background: #fafafa;
+    color: #1f2937;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top tab switcher */
+  .mock-tabs {
+    background: #1f2937;
+    padding: 10px 24px;
+    display: flex;
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  .mock-tab {
+    background: transparent;
+    color: #d1d5db;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .mock-tab:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .mock-tab.active { background: #3b82f6; color: #fff; }
+  .mock-badge {
+    margin-left: auto;
+    color: #9ca3af;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* App layout */
+  .app {
+    display: flex;
+    min-height: calc(100vh - 52px);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px;
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 12px;
+    flex-shrink: 0;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 6px;
+    margin-bottom: 2px;
+  }
+  .logo-icon {
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .logo-text { font-size: 20px; font-weight: 700; color: #1f2937; letter-spacing: -0.5px; }
+  .logo-sub { font-size: 11px; color: #6b7280; padding: 0 10px 20px; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #4b5563;
+    cursor: pointer;
+    margin-bottom: 2px;
+    transition: background 0.1s;
+  }
+  .nav-item:hover { background: #f3f4f6; }
+  .nav-item.active {
+    background: #f3f4f6;
+    color: #1f2937;
+    font-weight: 500;
+  }
+  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid #f3f4f6;
+  }
+  .company-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #4b5563;
+    cursor: pointer;
+  }
+  .company-pill:hover { background: #f3f4f6; }
+  .company-icon {
+    width: 22px;
+    height: 22px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6366f1;
+  }
+  .account-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-top: 4px;
+    color: #4b5563;
+    font-size: 13px;
+  }
+  .account-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e0e7ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #4f46e5;
+    font-size: 11px;
+  }
+
+  /* Main content */
+  .main {
+    flex: 1;
+    padding: 32px 40px;
+    overflow-x: auto;
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-title { font-size: 20px; font-weight: 700; color: #1f2937; margin-bottom: 22px; }
+
+  .breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #3b82f6;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 6px 0;
+    margin-bottom: 8px;
+  }
+  .breadcrumb:hover { text-decoration: underline; }
+
+  .candidate-link {
+    color: #1d4ed8;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .candidate-link:hover { text-decoration: underline; }
+
+  /* Stats cards */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 22px 26px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border: 1px solid #f3f4f6;
+  }
+  .stat-label { font-size: 13px; color: #6b7280; margin-bottom: 14px; }
+  .stat-value {
+    font-size: 36px;
+    font-weight: 700;
+    color: #1f2937;
+    line-height: 1;
+  }
+  .stat-unit { font-size: 14px; color: #6b7280; font-weight: 500; margin-left: 4px; }
+  .stat-sub { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+
+  /* Toolbar */
+  .toolbar {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 16px;
+    border: 1px solid #f3f4f6;
+  }
+  .search-input {
+    flex: 1;
+    max-width: 320px;
+    padding: 9px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+  }
+  .search-input:focus { border-color: #3b82f6; }
+  .btn {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #4b5563;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: #f9fafb; }
+  .btn-primary {
+    background: #3b82f6;
+    color: #fff;
+    border-color: #3b82f6;
+  }
+  .btn-primary:hover { background: #2563eb; }
+
+  /* Table */
+  .table-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #f3f4f6;
+    overflow: hidden;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    background: #fafafa;
+    padding: 13px 16px;
+    text-align: left;
+    font-weight: 500;
+    color: #6b7280;
+    font-size: 12px;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+  }
+  thead th .sort { color: #d1d5db; margin-left: 4px; }
+  tbody tr { border-bottom: 1px solid #f3f4f6; cursor: pointer; transition: background 0.1s; }
+  tbody tr:hover { background: #fafafa; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody td { padding: 14px 16px; color: #1f2937; vertical-align: middle; }
+  .candidate-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ext-icon { color: #9ca3af; font-size: 12px; }
+
+  /* Pills */
+  .grade-pill {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 40px;
+    text-align: center;
+  }
+  .grade-A { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+  .grade-B-plus { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .grade-B-minus { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+  .grade-C { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+
+  .rec-pill {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+  }
+  .rec-yes { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
+  .rec-review { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .rec-no { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+  .score-good { color: #059669; font-weight: 600; }
+  .score-mid { color: #d97706; font-weight: 600; }
+  .score-low { color: #dc2626; font-weight: 600; }
+
+  /* Report page */
+  .report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .chart-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 22px 26px;
+    border: 1px solid #f3f4f6;
+  }
+  .chart-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 4px;
+  }
+  .chart-sub { font-size: 12px; color: #9ca3af; margin-bottom: 18px; }
+  .chart-wrap { position: relative; height: 260px; }
+  .chart-wrap-tall { position: relative; height: 300px; }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .kpi-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px 22px;
+    border: 1px solid #f3f4f6;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .kpi-label { font-size: 12px; color: #6b7280; }
+  .kpi-value { font-size: 24px; font-weight: 700; color: #1f2937; }
+  .kpi-delta { font-size: 12px; display: inline-flex; align-items: center; gap: 3px; }
+  .kpi-delta.up { color: #059669; }
+  .kpi-delta.down { color: #dc2626; }
+
+  /* Individual analysis */
+  .detail-header {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px 28px;
+    border: 1px solid #f3f4f6;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 16px;
+  }
+  .detail-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    color: #fff;
+    font-size: 24px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .detail-info { flex: 1; }
+  .detail-name { font-size: 18px; font-weight: 700; color: #1f2937; margin-bottom: 4px; }
+  .detail-meta { font-size: 12px; color: #6b7280; display: flex; gap: 14px; flex-wrap: wrap; }
+  .detail-grade {
+    font-size: 42px;
+    font-weight: 700;
+    color: #1d4ed8;
+  }
+  .detail-grade-label { font-size: 11px; color: #6b7280; text-align: center; }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .full-card { grid-column: span 2; }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Score bars */
+  .score-item {
+    display: grid;
+    grid-template-columns: 140px 1fr 42px;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+  }
+  .score-name { font-size: 13px; color: #4b5563; }
+  .score-bar-bg {
+    height: 8px;
+    background: #f3f4f6;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #60a5fa, #3b82f6);
+    transition: width 0.6s;
+  }
+  .score-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    text-align: right;
+  }
+
+  /* AI summary */
+  .ai-summary {
+    background: linear-gradient(135deg, #eff6ff, #f0f9ff);
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #3b82f6;
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .ai-summary p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #1f2937;
+  }
+  .ai-summary strong { color: #1d4ed8; }
+
+  /* Highlights */
+  .highlight {
+    border-left: 3px solid #3b82f6;
+    padding: 10px 14px;
+    background: #f9fafb;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 10px;
+  }
+  .highlight-good { border-color: #10b981; }
+  .highlight-bad { border-color: #f59e0b; }
+  .highlight-time { font-size: 11px; color: #6b7280; margin-bottom: 4px; }
+  .highlight-text { font-size: 13px; color: #1f2937; line-height: 1.5; }
+  .highlight-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    margin-right: 6px;
+  }
+  .highlight-tag.good { background: #d1fae5; color: #047857; }
+  .highlight-tag.bad { background: #fef3c7; color: #92400e; }
+
+  /* Timeline */
+  .timeline-track {
+    background: #f3f4f6;
+    border-radius: 8px;
+    height: 40px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+  }
+  .timeline-seg {
+    height: 100%;
+    position: relative;
+  }
+  .timeline-seg.interviewer { background: #93c5fd; }
+  .timeline-seg.candidate { background: #a7f3d0; }
+  .timeline-seg.silence { background: #e5e7eb; }
+  .timeline-legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .timeline-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #9ca3af;
+    margin-top: 4px;
+  }
+
+  /* Comment list */
+  .comment {
+    padding: 12px 0;
+    border-bottom: 1px solid #f3f4f6;
+  }
+  .comment:last-child { border: none; }
+  .comment-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .comment-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e5e7eb;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #4b5563;
+  }
+  .comment-author { font-size: 12px; font-weight: 600; color: #1f2937; }
+  .comment-time { font-size: 11px; color: #9ca3af; }
+  .comment-text { font-size: 13px; color: #4b5563; line-height: 1.6; margin-left: 32px; }
+
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .tag {
+    background: #f3f4f6;
+    color: #4b5563;
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Mock tabs -->
+<div class="mock-tabs">
+  <button class="mock-tab active" onclick="switchTab('list', this)">一覧</button>
+  <button class="mock-tab" onclick="switchTab('report', this)">レポート</button>
+  <div class="mock-badge">ailead HR Dashboard モック / ダミーデータ（候補者名クリックで個別分析へ）</div>
+</div>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">a</div>
+      <div class="logo-text">ailead</div>
+    </div>
+    <div class="logo-sub">HR Dashboard</div>
+
+    <div class="nav-item active" onclick="switchTab('list', null, 0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+      </svg>
+      一覧
+    </div>
+    <div class="nav-item" onclick="switchTab('report', null, 1)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+      </svg>
+      レポート
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="company-pill">
+        <div class="company-icon">サ</div>
+        サンプル株式会社
+        <svg style="margin-left:auto" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="account-pill">
+        <div class="account-avatar">👤</div>
+        アカウント
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- ============ Page 1: List ============ -->
+    <div class="page active" id="page-list">
+      <h1 class="page-title">一覧</h1>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">総候補者数</div>
+          <div class="stat-value">395<span class="stat-unit">名</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">平均総合スコア</div>
+          <div class="stat-value">3.4<span class="stat-unit">/ 5.0</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">推薦率</div>
+          <div class="stat-value">46<span class="stat-unit">%</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">直近7日の評価数</div>
+          <div class="stat-value">12<span class="stat-unit">件</span></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="search-input" placeholder="候補者名で検索">
+        <button class="btn">⚙ 表示項目</button>
+        <button class="btn">⬇ CSV</button>
+        <button class="btn">≡ フィルター</button>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>候補者名 <span class="sort">↕</span></th>
+              <th>総合グレード <span class="sort">↕</span></th>
+              <th>総合スコア <span class="sort">↕</span></th>
+              <th>仮説思考力 <span class="sort">↕</span></th>
+              <th>意思決定・推進力 <span class="sort">↕</span></th>
+              <th>論点設定力 <span class="sort">↕</span></th>
+              <th>推薦 <span class="sort">↕</span></th>
+              <th>話者比率 <span class="sort">↕</span></th>
+              <th>面接時間</th>
+            </tr>
+          </thead>
+          <tbody id="candidate-tbody">
+            <!-- filled by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============ Page 2: Report ============ -->
+    <div class="page" id="page-report">
+      <h1 class="page-title">レポート</h1>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">今月の評価件数</div>
+          <div class="kpi-value">82件</div>
+          <div class="kpi-delta up">▲ 前月比 +14件</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">平均総合スコア</div>
+          <div class="kpi-value">3.4 <span style="font-size:14px;color:#6b7280;font-weight:500">/ 5.0</span></div>
+          <div class="kpi-delta up">▲ 前月比 +0.2</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">推薦率</div>
+          <div class="kpi-value">46%</div>
+          <div class="kpi-delta down">▼ 前月比 -3pt</div>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <div class="chart-card">
+          <div class="chart-title">総合グレード分布</div>
+          <div class="chart-sub">候補者 395名の総合グレード内訳</div>
+          <div class="chart-wrap"><canvas id="chartGrade"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">推薦判定の内訳</div>
+          <div class="chart-sub">推薦 / 要検討 / 非推奨</div>
+          <div class="chart-wrap"><canvas id="chartRec"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">コンピテンシー別 平均スコア</div>
+          <div class="chart-sub">全候補者の平均値 (5点満点)</div>
+          <div class="chart-wrap"><canvas id="chartRadar"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">月別 推薦率の推移</div>
+          <div class="chart-sub">直近6ヶ月</div>
+          <div class="chart-wrap"><canvas id="chartTrend"></canvas></div>
+        </div>
+        <div class="chart-card full-card" style="grid-column: span 2">
+          <div class="chart-title">面接官別 評価傾向</div>
+          <div class="chart-sub">各面接官の平均付与スコアと評価件数</div>
+          <div class="chart-wrap-tall"><canvas id="chartInterviewer"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Page 3: Detail (候補者クリック時に表示) ============ -->
+    <div class="page" id="page-detail">
+      <div class="breadcrumb" onclick="backToList()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
+        一覧に戻る
+      </div>
+      <h1 class="page-title" id="detail-title">個別分析</h1>
+
+      <div class="detail-header">
+        <div class="detail-avatar" id="detail-avatar">Y</div>
+        <div class="detail-info">
+          <div class="detail-name" id="detail-name">山田 健太郎（ヤマダケンタロウ）_DUMMY001</div>
+          <div class="detail-meta">
+            <span>📅 面接日: 2026-04-12</span>
+            <span>👥 面接官: 加藤 / 大谷</span>
+            <span>⏱ 面接時間: <span id="detail-time">58分</span></span>
+            <span>🎤 話者比率: <span id="detail-ratio">27.4%</span></span>
+          </div>
+        </div>
+        <div style="text-align:center">
+          <div class="detail-grade" id="detail-grade">B+</div>
+          <div class="detail-grade-label">総合グレード</div>
+        </div>
+        <div style="text-align:center">
+          <div class="detail-grade" id="detail-score" style="color:#059669">4.0</div>
+          <div class="detail-grade-label">総合スコア</div>
+        </div>
+        <div style="text-align:center" id="detail-rec-wrap">
+          <span class="rec-pill rec-yes" style="font-size:14px;padding:6px 18px">推奨</span>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+
+        <!-- AI Summary -->
+        <div class="chart-card full-card">
+          <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            AI サマリー
+          </div>
+          <div class="ai-summary">
+            <div class="ai-badge">✨ Gemini による自動生成</div>
+            <p>候補者は <strong>仮説思考力・論点設定力で高いパフォーマンス</strong> を発揮。特にケース演習では複数の切り口から MECE に論点を構造化し、面接官の質問に対して根拠を添えて回答できていました。一方 <strong>意思決定・推進力</strong> の面では、複数の選択肢を比較した際に結論を留保する場面が見られ、限られた情報下での判断のスピード感に改善余地があります。<br>総合的には同ポジションの過去採用者と比較しても上位25%に位置するレベルで、<strong>推奨</strong> と判定しました。</p>
+          </div>
+        </div>
+
+        <!-- Competency scores -->
+        <div class="chart-card">
+          <div class="section-title">コンピテンシー評価</div>
+          <div class="score-item">
+            <div class="score-name">仮説思考力</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:80%"></div></div>
+            <div class="score-value">4.0</div>
+          </div>
+          <div class="score-item">
+            <div class="score-name">意思決定・推進力</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:60%;background:linear-gradient(90deg,#fbbf24,#f59e0b)"></div></div>
+            <div class="score-value">3.0</div>
+          </div>
+          <div class="score-item">
+            <div class="score-name">論点設定力</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:80%"></div></div>
+            <div class="score-value">4.0</div>
+          </div>
+          <div class="score-item">
+            <div class="score-name">コミュニケーション</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:90%"></div></div>
+            <div class="score-value">4.5</div>
+          </div>
+          <div class="score-item">
+            <div class="score-name">ストレス耐性</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:70%"></div></div>
+            <div class="score-value">3.5</div>
+          </div>
+        </div>
+
+        <!-- Radar -->
+        <div class="chart-card">
+          <div class="section-title">コンピテンシー レーダー</div>
+          <div class="chart-wrap"><canvas id="chartCandidateRadar"></canvas></div>
+        </div>
+
+        <!-- Speaker timeline -->
+        <div class="chart-card full-card">
+          <div class="section-title">話者タイムライン</div>
+          <div class="timeline-track" id="speakerTimeline"></div>
+          <div class="timeline-scale">
+            <span>00:00</span><span>12:00</span><span>24:00</span><span>36:00</span><span>48:00</span><span>58:00</span>
+          </div>
+          <div class="timeline-legend">
+            <span><span class="legend-dot" style="background:#93c5fd"></span>面接官 (72.6%)</span>
+            <span><span class="legend-dot" style="background:#a7f3d0"></span>候補者 (27.4%)</span>
+            <span><span class="legend-dot" style="background:#e5e7eb"></span>無音 / 雑音</span>
+          </div>
+        </div>
+
+        <!-- Key moments good -->
+        <div class="chart-card">
+          <div class="section-title">🌟 ハイライト（強み）</div>
+          <div class="highlight highlight-good">
+            <div class="highlight-time">⏱ 12:40 〜 13:10</div>
+            <span class="highlight-tag good">論点設定力</span>
+            <div class="highlight-text">「まず売上を量と単価に分解し、さらに量を新規とリピートに分けて考えると…」と冒頭で枠組みを提示。面接官から「構造化がわかりやすい」との発言あり。</div>
+          </div>
+          <div class="highlight highlight-good">
+            <div class="highlight-time">⏱ 28:15 〜 29:02</div>
+            <span class="highlight-tag good">仮説思考力</span>
+            <div class="highlight-text">データを追加で求めず、与えられた情報から「最も影響が大きいのはリピート率低下」と仮説を提示。理由を3点で整理して説明。</div>
+          </div>
+          <div class="highlight highlight-good">
+            <div class="highlight-time">⏱ 44:03 〜 45:20</div>
+            <span class="highlight-tag good">コミュニケーション</span>
+            <div class="highlight-text">難しい質問に対して、一度「少しお時間いただいてよろしいでしょうか」と整理する姿勢を見せた上で、落ち着いて回答。</div>
+          </div>
+        </div>
+
+        <!-- Key moments bad -->
+        <div class="chart-card">
+          <div class="section-title">⚠ 懸念ポイント</div>
+          <div class="highlight highlight-bad">
+            <div class="highlight-time">⏱ 22:10 〜 23:30</div>
+            <span class="highlight-tag bad">意思決定</span>
+            <div class="highlight-text">「A案・B案どちらを取るか」の問いに対して、双方のメリットを列挙したものの、結論を出すまでに時間がかかり、面接官から「どちらが良いと思う?」と再度促される場面。</div>
+          </div>
+          <div class="highlight highlight-bad">
+            <div class="highlight-time">⏱ 35:42 〜 36:28</div>
+            <span class="highlight-tag bad">推進力</span>
+            <div class="highlight-text">「実行する場合の初手は?」という問いに、検討事項は整理できているが、具体的な最初のアクションが曖昧。</div>
+          </div>
+          <div class="highlight highlight-bad">
+            <div class="highlight-time">⏱ 50:18 〜 50:55</div>
+            <span class="highlight-tag bad">逆質問</span>
+            <div class="highlight-text">逆質問の内容が一般的（「社風について」「研修制度について」）で、事前の企業研究の深さが読み取りにくかった。</div>
+          </div>
+        </div>
+
+        <!-- Interviewer comments -->
+        <div class="chart-card">
+          <div class="section-title">面接官コメント</div>
+          <div class="comment">
+            <div class="comment-head">
+              <div class="comment-avatar">加</div>
+              <div class="comment-author">加藤 （1次面接官）</div>
+              <div class="comment-time">2026-04-12 15:04</div>
+            </div>
+            <div class="comment-text">論点整理は非常に優秀。ケース演習の導入部は過去候補者と比較してもトップクラス。結論を出す瞬発力が付けば申し分ない。2次への通過を強く推薦。</div>
+          </div>
+          <div class="comment">
+            <div class="comment-head">
+              <div class="comment-avatar">大</div>
+              <div class="comment-author">大谷 （同席）</div>
+              <div class="comment-time">2026-04-12 15:12</div>
+            </div>
+            <div class="comment-text">落ち着きがあり、難しい質問も受け止められるタイプ。ただし志望動機の解像度がやや浅い。2次面接では「なぜ当社か」を深く聞きたい。</div>
+          </div>
+        </div>
+
+        <!-- Tags / Keywords -->
+        <div class="chart-card">
+          <div class="section-title">頻出キーワード</div>
+          <div class="tag-row">
+            <span class="tag">仮説 (14)</span>
+            <span class="tag">構造化 (9)</span>
+            <span class="tag">MECE (7)</span>
+            <span class="tag">KPI (6)</span>
+            <span class="tag">リピート率 (5)</span>
+            <span class="tag">LTV (4)</span>
+            <span class="tag">セグメント (4)</span>
+            <span class="tag">検証 (3)</span>
+            <span class="tag">優先順位 (3)</span>
+          </div>
+          <div class="section-title" style="margin-top:20px">発話の特徴</div>
+          <div class="score-item">
+            <div class="score-name">話速 (wpm)</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:62%"></div></div>
+            <div class="score-value">312</div>
+          </div>
+          <div class="score-item">
+            <div class="score-name">フィラー率</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:28%;background:#10b981"></div></div>
+            <div class="score-value">2.8%</div>
+          </div>
+          <div class="score-item">
+            <div class="score-name">間の活用</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:75%"></div></div>
+            <div class="score-value">高</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ==== Dummy candidates ==== */
+const candidates = [
+  { name: '山田 健太郎（ヤマダケンタロウ）_DUMMY001', grade: 'B+', total: 4.0, hypothesis: 4.0, decision: 3.0, issue: 4.0, rec: '推奨', ratio: 27.4, time: '58:12' },
+  { name: '佐藤 美咲（サトウミサキ）_DUMMY002', grade: 'C', total: 2.0, hypothesis: 3.0, decision: 2.0, issue: 2.0, rec: '非推奨', ratio: 11.5, time: '45:20' },
+  { name: '鈴木 翔平（スズキショウヘイ）_DUMMY003', grade: 'C', total: 2.0, hypothesis: 3.0, decision: 2.0, issue: 2.0, rec: '非推奨', ratio: 5.2, time: '38:04' },
+  { name: '高橋 葵（タカハシアオイ）_DUMMY004', grade: 'B+', total: 4.0, hypothesis: 4.0, decision: 3.0, issue: 4.0, rec: '推奨', ratio: 21.0, time: '62:30' },
+  { name: '伊藤 蓮（イトウレン）_DUMMY005', grade: 'B-', total: 3.0, hypothesis: 3.0, decision: 3.0, issue: 3.0, rec: '要検討', ratio: 15.8, time: '51:45' },
+  { name: '渡辺 柚葉（ワタナベユズハ）_DUMMY006', grade: 'B+', total: 4.0, hypothesis: 4.0, decision: 4.0, issue: 4.0, rec: '推奨', ratio: 33.8, time: '60:15' },
+  { name: '中村 桜（ナカムラサクラ）_DUMMY007', grade: 'B+', total: 4.0, hypothesis: 4.0, decision: 3.0, issue: 4.0, rec: '推奨', ratio: 18.0, time: '55:08' },
+  { name: '小林 光（コバヤシヒカル）_DUMMY008', grade: 'B+', total: 4.0, hypothesis: 4.0, decision: 3.0, issue: 4.0, rec: '推奨', ratio: 21.8, time: '59:22' },
+  { name: '加藤 寛大（カトウカンタ）_DUMMY009', grade: 'B-', total: 3.0, hypothesis: 3.0, decision: 3.0, issue: 3.0, rec: '要検討', ratio: 16.3, time: '48:55' },
+  { name: '吉田 直生（ヨシダナオキ）_DUMMY010', grade: 'B+', total: 4.0, hypothesis: 4.0, decision: 4.0, issue: 4.0, rec: '推奨', ratio: 29.5, time: '54:30' },
+  { name: '山本 百花（ヤマモトモモカ）_DUMMY011', grade: 'B+', total: 4.0, hypothesis: 4.0, decision: 4.0, issue: 4.0, rec: '推奨', ratio: 25.3, time: '57:40' },
+  { name: '森田 玄太（モリタゲンタ）_DUMMY012', grade: 'C', total: 2.0, hypothesis: 2.0, decision: 2.0, issue: 2.0, rec: '非推奨', ratio: 0.3, time: '22:18' },
+  { name: '石川 遥（イシカワハルカ）_DUMMY013', grade: 'A', total: 4.5, hypothesis: 5.0, decision: 4.0, issue: 5.0, rec: '推奨', ratio: 32.1, time: '63:45' },
+  { name: '池田 大輝（イケダダイキ）_DUMMY014', grade: 'B-', total: 3.0, hypothesis: 3.0, decision: 3.0, issue: 3.0, rec: '要検討', ratio: 12.4, time: '42:10' },
+];
+
+function renderCandidates() {
+  const tbody = document.getElementById('candidate-tbody');
+  tbody.innerHTML = candidates.map((c, idx) => {
+    const gradeClass = c.grade === 'A' ? 'grade-A' :
+                       c.grade === 'B+' ? 'grade-B-plus' :
+                       c.grade === 'B-' ? 'grade-B-minus' : 'grade-C';
+    const recClass = c.rec === '推奨' ? 'rec-yes' :
+                     c.rec === '要検討' ? 'rec-review' : 'rec-no';
+    const scoreCls = v => v >= 4 ? 'score-good' : v >= 3 ? 'score-mid' : 'score-low';
+    return `<tr>
+      <td><span class="candidate-cell candidate-link" onclick="openDetail(${idx})">${c.name}<span class="ext-icon">↗</span></span></td>
+      <td><span class="grade-pill ${gradeClass}">${c.grade}</span></td>
+      <td class="${scoreCls(c.total)}">${c.total.toFixed(1)}</td>
+      <td class="${scoreCls(c.hypothesis)}">${c.hypothesis.toFixed(1)}</td>
+      <td class="${scoreCls(c.decision)}">${c.decision.toFixed(1)}</td>
+      <td class="${scoreCls(c.issue)}">${c.issue.toFixed(1)}</td>
+      <td><span class="rec-pill ${recClass}">${c.rec}</span></td>
+      <td>${c.ratio.toFixed(1)}%</td>
+      <td>${c.time}</td>
+    </tr>`;
+  }).join('');
+}
+renderCandidates();
+
+/* ==== Click candidate → open detail ==== */
+function openDetail(idx) {
+  const c = candidates[idx];
+  document.getElementById('detail-name').textContent = c.name;
+  document.getElementById('detail-avatar').textContent = c.name.charAt(0);
+  document.getElementById('detail-grade').textContent = c.grade;
+  document.getElementById('detail-score').textContent = c.total.toFixed(1);
+  document.getElementById('detail-score').style.color =
+    c.total >= 4 ? '#059669' : c.total >= 3 ? '#d97706' : '#dc2626';
+  document.getElementById('detail-time').textContent = c.time;
+  document.getElementById('detail-ratio').textContent = c.ratio.toFixed(1) + '%';
+  const recClass = c.rec === '推奨' ? 'rec-yes' : c.rec === '要検討' ? 'rec-review' : 'rec-no';
+  document.getElementById('detail-rec-wrap').innerHTML =
+    `<span class="rec-pill ${recClass}" style="font-size:14px;padding:6px 18px">${c.rec}</span>`;
+
+  // show detail page (hidden from nav)
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-detail').classList.add('active');
+  mockTabs.forEach(t => t.classList.remove('active'));
+  navItems.forEach(t => t.classList.remove('active'));
+  initCharts('detail');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function backToList() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-list').classList.add('active');
+  mockTabs[0].classList.add('active');
+  navItems[0].classList.add('active');
+}
+
+/* ==== Tab switcher ==== */
+const mockTabs = document.querySelectorAll('.mock-tab');
+const navItems = document.querySelectorAll('.nav-item');
+function switchTab(key, btn, navIdx) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + key).classList.add('active');
+  mockTabs.forEach(t => t.classList.remove('active'));
+  navItems.forEach(t => t.classList.remove('active'));
+  if (btn) {
+    btn.classList.add('active');
+    const idx = Array.from(mockTabs).indexOf(btn);
+    navItems[idx].classList.add('active');
+  } else if (typeof navIdx === 'number') {
+    mockTabs[navIdx].classList.add('active');
+    navItems[navIdx].classList.add('active');
+  }
+  initCharts(key);
+}
+
+/* ==== Charts ==== */
+let chartsInit = {};
+function initCharts(key) {
+  if (key === 'report' && !chartsInit.report) {
+    drawReportCharts();
+    chartsInit.report = true;
+  }
+  if (key === 'detail' && !chartsInit.detail) {
+    drawDetailCharts();
+    drawTimeline();
+    chartsInit.detail = true;
+  }
+}
+
+function drawReportCharts() {
+  new Chart(document.getElementById('chartGrade'), {
+    type: 'doughnut',
+    data: {
+      labels: ['A', 'B+', 'B-', 'C'],
+      datasets: [{
+        data: [48, 142, 98, 107],
+        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'],
+        borderWidth: 0,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'right' } }
+    }
+  });
+
+  new Chart(document.getElementById('chartRec'), {
+    type: 'doughnut',
+    data: {
+      labels: ['推奨', '要検討', '非推奨'],
+      datasets: [{
+        data: [182, 98, 115],
+        backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+        borderWidth: 0,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'right' } }
+    }
+  });
+
+  new Chart(document.getElementById('chartRadar'), {
+    type: 'radar',
+    data: {
+      labels: ['仮説思考力', '意思決定・推進力', '論点設定力', 'コミュニケーション', 'ストレス耐性'],
+      datasets: [{
+        label: '全体平均',
+        data: [3.6, 3.2, 3.5, 3.8, 3.3],
+        backgroundColor: 'rgba(59,130,246,0.18)',
+        borderColor: '#3b82f6',
+        borderWidth: 2,
+        pointBackgroundColor: '#3b82f6'
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { r: { min: 0, max: 5, ticks: { stepSize: 1 } } },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  new Chart(document.getElementById('chartTrend'), {
+    type: 'line',
+    data: {
+      labels: ['2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04'],
+      datasets: [{
+        label: '推薦率',
+        data: [41, 43, 39, 48, 49, 46],
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59,130,246,0.15)',
+        fill: true,
+        tension: 0.35,
+        pointRadius: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } } },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  new Chart(document.getElementById('chartInterviewer'), {
+    type: 'bar',
+    data: {
+      labels: ['加藤', '大谷', '田中', '伊藤', '佐々木', '中村', '小林', '斎藤'],
+      datasets: [
+        {
+          label: '評価件数',
+          data: [58, 52, 44, 41, 38, 34, 31, 28],
+          backgroundColor: '#93c5fd',
+          yAxisID: 'y',
+        },
+        {
+          label: '平均スコア',
+          data: [3.5, 3.4, 3.8, 3.2, 3.6, 3.3, 3.7, 3.1],
+          backgroundColor: '#f59e0b',
+          type: 'line',
+          borderColor: '#f59e0b',
+          yAxisID: 'y2',
+          tension: 0.3,
+          pointRadius: 4,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: '件数' } },
+        y2: { beginAtZero: true, max: 5, position: 'right', title: { display: true, text: '平均スコア' }, grid: { drawOnChartArea: false } }
+      }
+    }
+  });
+}
+
+function drawDetailCharts() {
+  new Chart(document.getElementById('chartCandidateRadar'), {
+    type: 'radar',
+    data: {
+      labels: ['仮説思考力', '意思決定', '論点設定力', 'コミュニ\nケーション', 'ストレス耐性'],
+      datasets: [
+        {
+          label: '本候補者',
+          data: [4.0, 3.0, 4.0, 4.5, 3.5],
+          backgroundColor: 'rgba(59,130,246,0.25)',
+          borderColor: '#3b82f6',
+          borderWidth: 2,
+          pointBackgroundColor: '#3b82f6'
+        },
+        {
+          label: '全体平均',
+          data: [3.6, 3.2, 3.5, 3.8, 3.3],
+          backgroundColor: 'rgba(156,163,175,0.15)',
+          borderColor: '#9ca3af',
+          borderWidth: 1,
+          borderDash: [4, 4],
+          pointBackgroundColor: '#9ca3af'
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { r: { min: 0, max: 5, ticks: { stepSize: 1 } } }
+    }
+  });
+}
+
+function drawTimeline() {
+  const segs = [
+    { t: 'interviewer', w: 4 },
+    { t: 'candidate', w: 6 },
+    { t: 'silence', w: 1 },
+    { t: 'interviewer', w: 8 },
+    { t: 'candidate', w: 4 },
+    { t: 'interviewer', w: 3 },
+    { t: 'candidate', w: 5 },
+    { t: 'interviewer', w: 10 },
+    { t: 'candidate', w: 3 },
+    { t: 'silence', w: 1 },
+    { t: 'interviewer', w: 12 },
+    { t: 'candidate', w: 5 },
+    { t: 'interviewer', w: 6 },
+    { t: 'candidate', w: 4 },
+    { t: 'interviewer', w: 8 },
+    { t: 'candidate', w: 2 },
+    { t: 'interviewer', w: 4 },
+    { t: 'candidate', w: 3 },
+    { t: 'interviewer', w: 6 },
+    { t: 'candidate', w: 5 },
+  ];
+  const total = segs.reduce((s, x) => s + x.w, 0);
+  document.getElementById('speakerTimeline').innerHTML =
+    segs.map(s => `<div class="timeline-seg ${s.t}" style="width:${(s.w/total*100).toFixed(2)}%"></div>`).join('');
+}
+
+/* Initial tab */
+initCharts('list');
+</script>
+
+</body>
+</html>
