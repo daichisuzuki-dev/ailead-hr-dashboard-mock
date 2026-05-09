@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ailead 面接代行ダッシュボード - ベルシステム24 × RS社（モック）</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    background: #fafafa;
+    color: #1f2937;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mock-tabs {
+    background: #1f2937;
+    padding: 10px 24px;
+    display: flex;
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  .mock-tab {
+    background: transparent;
+    color: #d1d5db;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .mock-tab:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .mock-tab.active { background: #3b82f6; color: #fff; }
+  .mock-badge {
+    margin-left: auto;
+    color: #9ca3af;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+  }
+  .app {
+    display: flex;
+    min-height: calc(100vh - 52px);
+  }
+  .sidebar {
+    width: 220px;
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 12px;
+    flex-shrink: 0;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 6px;
+    margin-bottom: 2px;
+  }
+  .logo-icon {
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .logo-text { font-size: 20px; font-weight: 700; color: #1f2937; letter-spacing: -0.5px; }
+  .logo-sub { font-size: 11px; color: #6b7280; padding: 0 10px 20px; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #4b5563;
+    cursor: pointer;
+    margin-bottom: 2px;
+    transition: background 0.1s;
+  }
+  .nav-item:hover { background: #f3f4f6; }
+  .nav-item.active {
+    background: #f3f4f6;
+    color: #1f2937;
+    font-weight: 500;
+  }
+  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; }
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid #f3f4f6;
+  }
+  .company-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #4b5563;
+    cursor: pointer;
+  }
+  .company-pill:hover { background: #f3f4f6; }
+  .company-icon {
+    width: 22px;
+    height: 22px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6366f1;
+  }
+  .account-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-top: 4px;
+    color: #4b5563;
+    font-size: 13px;
+  }
+  .account-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e0e7ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #4f46e5;
+    font-size: 11px;
+  }
+
+  .main {
+    flex: 1;
+    padding: 32px 40px;
+    overflow-x: auto;
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-title { font-size: 20px; font-weight: 700; color: #1f2937; margin-bottom: 22px; }
+  .page-sub { font-size: 13px; color: #6b7280; margin-top: -16px; margin-bottom: 24px; }
+
+  .breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #3b82f6;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 6px 0;
+    margin-bottom: 8px;
+  }
+  .breadcrumb:hover { text-decoration: underline; }
+
+  .candidate-link {
+    color: #1d4ed8;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .candidate-link:hover { text-decoration: underline; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 22px 26px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border: 1px solid #f3f4f6;
+  }
+  .stat-label { font-size: 12px; color: #6b7280; }
+  .stat-value { font-size: 28px; font-weight: 700; color: #1f2937; margin-top: 6px; }
+  .stat-unit { font-size: 14px; color: #6b7280; font-weight: 500; margin-left: 4px; }
+
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .search-input {
+    flex: 1;
+    max-width: 360px;
+    padding: 9px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 13px;
+    background: #fff;
+  }
+  .search-input:focus { outline: none; border-color: #3b82f6; }
+  .btn {
+    padding: 9px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 13px;
+    background: #fff;
+    cursor: pointer;
+    color: #4b5563;
+  }
+  .btn:hover { background: #f9fafb; }
+
+  .table-card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border: 1px solid #f3f4f6;
+    overflow: hidden;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid #f3f4f6;
+  }
+  th {
+    background: #fafafa;
+    color: #6b7280;
+    font-weight: 500;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  tr:hover td { background: #fafafa; }
+  td { color: #1f2937; }
+  .sort {
+    color: #9ca3af;
+    font-size: 11px;
+    margin-left: 4px;
+  }
+  .candidate-cell { display: inline-flex; align-items: center; gap: 6px; }
+  .ext-icon { color: #9ca3af; font-size: 11px; }
+
+  .grade-pill {
+    display: inline-block;
+    padding: 2px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .grade-A { background: #d1fae5; color: #065f46; }
+  .grade-B-plus { background: #dbeafe; color: #1e40af; }
+  .grade-B-minus { background: #fef3c7; color: #92400e; }
+  .grade-C { background: #fee2e2; color: #991b1b; }
+
+  .rec-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .rec-yes { background: #d1fae5; color: #065f46; }
+  .rec-review { background: #fef3c7; color: #92400e; }
+  .rec-no { background: #fee2e2; color: #991b1b; }
+
+  .score-good { color: #059669; font-weight: 600; }
+  .score-mid { color: #d97706; font-weight: 600; }
+  .score-low { color: #dc2626; font-weight: 600; }
+
+  /* Report grid */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .kpi-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border: 1px solid #f3f4f6;
+  }
+  .kpi-label { font-size: 12px; color: #6b7280; }
+  .kpi-value { font-size: 24px; font-weight: 700; color: #1f2937; margin-top: 4px; }
+  .kpi-delta { font-size: 11px; margin-top: 6px; font-weight: 500; }
+  .kpi-delta.up { color: #059669; }
+  .kpi-delta.down { color: #dc2626; }
+
+  .report-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .chart-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border: 1px solid #f3f4f6;
+  }
+  .chart-title { font-size: 14px; font-weight: 600; color: #1f2937; margin-bottom: 4px; }
+  .chart-sub { font-size: 11px; color: #6b7280; margin-bottom: 14px; }
+  .chart-wrap { height: 240px; }
+  .chart-wrap-tall { height: 300px; }
+  .full-card { grid-column: span 2; }
+
+  /* Detail */
+  .detail-header {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px 28px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border: 1px solid #f3f4f6;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 20px;
+  }
+  .detail-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    color: white;
+    font-size: 24px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .detail-info { flex: 1; }
+  .detail-name { font-size: 18px; font-weight: 700; color: #1f2937; margin-bottom: 4px; }
+  .detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .detail-grade {
+    font-size: 28px;
+    font-weight: 700;
+    color: #3b82f6;
+    line-height: 1;
+  }
+  .detail-grade-label { font-size: 11px; color: #6b7280; margin-top: 4px; text-align: center; }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .ai-summary {
+    background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #1f2937;
+    line-height: 1.7;
+  }
+  .ai-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .score-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .score-name { font-size: 12px; color: #4b5563; flex-shrink: 0; width: 120px; }
+  .score-bar-bg { flex: 1; height: 8px; background: #f3f4f6; border-radius: 4px; overflow: hidden; }
+  .score-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    border-radius: 4px;
+  }
+  .score-value { font-size: 12px; color: #1f2937; font-weight: 600; width: 48px; text-align: right; }
+
+  .timeline-track {
+    display: flex;
+    height: 40px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+  }
+  .timeline-seg.interviewer { background: #93c5fd; }
+  .timeline-seg.candidate { background: #a7f3d0; }
+  .timeline-seg.silence { background: #e5e7eb; }
+  .timeline-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 10px;
+    color: #9ca3af;
+  }
+  .timeline-legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: #4b5563;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .highlight {
+    background: #fafafa;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-left: 3px solid #d1d5db;
+  }
+  .highlight-good { border-left-color: #10b981; }
+  .highlight-bad { border-left-color: #ef4444; }
+  .highlight-time { font-size: 11px; color: #6b7280; margin-bottom: 4px; }
+  .highlight-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .highlight-tag.good { background: #d1fae5; color: #065f46; }
+  .highlight-tag.bad { background: #fee2e2; color: #991b1b; }
+  .highlight-text { font-size: 12px; color: #1f2937; line-height: 1.6; }
+
+  .comment {
+    background: #fafafa;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .comment-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .comment-avatar {
+    width: 24px;
+    height: 24px;
+    background: #e0e7ff;
+    color: #4f46e5;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .comment-author { font-size: 12px; font-weight: 600; color: #1f2937; }
+  .comment-time { font-size: 11px; color: #9ca3af; margin-left: auto; }
+  .comment-text { font-size: 12px; color: #4b5563; line-height: 1.6; }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    background: #f3f4f6;
+    color: #4b5563;
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 10px;
+  }
+
+  /* Heatmap (辞退予測) */
+  .heatmap {
+    display: grid;
+    grid-template-columns: 80px repeat(11, 1fr);
+    gap: 3px;
+    margin-top: 14px;
+    font-size: 11px;
+  }
+  .heatmap-label {
+    color: #6b7280;
+    text-align: center;
+    padding: 6px 0;
+  }
+  .heatmap-cell {
+    height: 38px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .heatmap-cell:hover { transform: scale(1.1); z-index: 2; }
+  .heatmap-row-label {
+    color: #4b5563;
+    font-weight: 600;
+    padding: 6px 8px;
+    text-align: right;
+    align-self: center;
+  }
+
+  /* Funnel */
+  .funnel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .funnel-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    margin-bottom: 6px;
+  }
+  .funnel-bar {
+    height: 44px;
+    border-radius: 6px;
+    color: white;
+    font-weight: 600;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+  }
+  .funnel-stage { font-size: 13px; color: #4b5563; width: 140px; flex-shrink: 0; }
+  .funnel-meta { font-size: 11px; color: #6b7280; width: 130px; flex-shrink: 0; }
+
+  /* Alert list */
+  .alert-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .alert-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid #f3f4f6;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .alert-row.high { border-left: 3px solid #dc2626; }
+  .alert-row.mid { border-left: 3px solid #f59e0b; }
+  .alert-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .alert-icon.high { background: #fee2e2; color: #dc2626; }
+  .alert-icon.mid { background: #fef3c7; color: #b45309; }
+  .alert-text { flex: 1; font-size: 13px; color: #1f2937; }
+  .alert-text small { color: #6b7280; font-size: 11px; }
+  .alert-action {
+    font-size: 12px;
+    color: #3b82f6;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  /* Interviewer rank */
+  .rank-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .rank-row {
+    display: grid;
+    grid-template-columns: 30px 110px 1fr 80px 80px;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: #fafafa;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .rank-num { font-weight: 700; color: #6b7280; }
+  .rank-name { font-weight: 600; color: #1f2937; }
+  .rank-bar-bg { background: #e5e7eb; height: 6px; border-radius: 3px; }
+  .rank-bar-fill { background: linear-gradient(90deg,#3b82f6,#60a5fa); height: 100%; border-radius: 3px; }
+  .rank-score { color: #1f2937; font-weight: 600; text-align: right; }
+  .rank-count { color: #6b7280; text-align: right; }
+</style>
+</head>
+<body>
+
+<div class="mock-tabs">
+  <button class="mock-tab active" onclick="switchTab('list', this, 0)">候補者一覧</button>
+  <button class="mock-tab" onclick="switchTab('report', this, 1)">採用レポート</button>
+  <button class="mock-tab" onclick="switchTab('interviewer', this, 2)">面接官分析</button>
+  <button class="mock-tab" onclick="switchTab('churn', this, 3)">辞退予測</button>
+  <button class="mock-tab" onclick="switchTab('funnel', this, 4)">採用ファネル</button>
+  <div class="mock-badge">ailead 面接代行ダッシュボード モック / ベルシステム24 × RS社（無期雇用派遣 事務職）/ ダミーデータ</div>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">a</div>
+      <div class="logo-text">ailead</div>
+    </div>
+    <div class="logo-sub">面接代行ダッシュボード</div>
+
+    <div class="nav-item active" onclick="switchTab('list', null, 0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+      </svg>
+      候補者一覧
+    </div>
+    <div class="nav-item" onclick="switchTab('report', null, 1)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+      </svg>
+      採用レポート
+    </div>
+    <div class="nav-item" onclick="switchTab('interviewer', null, 2)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+      </svg>
+      面接官分析
+    </div>
+    <div class="nav-item" onclick="switchTab('churn', null, 3)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 9v2m0 4h.01M5 19a2 2 0 01-1.732-3l7-12a2 2 0 013.464 0l7 12A2 2 0 0119 19H5z"/>
+      </svg>
+      辞退予測
+    </div>
+    <div class="nav-item" onclick="switchTab('funnel', null, 4)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 4h18l-7 9v5l-4 2v-7L3 4z"/>
+      </svg>
+      採用ファネル
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="company-pill">
+        <div class="company-icon">ベ</div>
+        ベルシステム24
+        <svg style="margin-left:auto" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="account-pill">
+        <div class="account-avatar">小</div>
+        小森（管理者）
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ========== Page 1: List ========== -->
+    <div class="page active" id="page-list">
+      <h1 class="page-title">候補者一覧</h1>
+      <p class="page-sub">RS社案件（無期雇用派遣・事務職）/ 月間 1,000+ 面接 / 直近30日の評価結果</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">対象候補者数（今月）</div>
+          <div class="stat-value">1,043<span class="stat-unit">名</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">平均総合スコア</div>
+          <div class="stat-value">3.2<span class="stat-unit">/ 5.0</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">合格率</div>
+          <div class="stat-value">38<span class="stat-unit">%</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">直近7日の面接数</div>
+          <div class="stat-value">232<span class="stat-unit">件</span></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="search-input" placeholder="候補者名・電話番号で検索">
+        <button class="btn">⚙ 表示項目</button>
+        <button class="btn">⬇ CSV</button>
+        <button class="btn">≡ フィルター</button>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>候補者名 <span class="sort">↕</span></th>
+              <th>応募経路</th>
+              <th>総合グレード <span class="sort">↕</span></th>
+              <th>総合スコア <span class="sort">↕</span></th>
+              <th>定着可能性 <span class="sort">↕</span></th>
+              <th>事務処理力 <span class="sort">↕</span></th>
+              <th>PCスキル <span class="sort">↕</span></th>
+              <th>合否判定</th>
+              <th>辞退リスク</th>
+              <th>面接時間</th>
+            </tr>
+          </thead>
+          <tbody id="candidate-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ========== Page 2: Report ========== -->
+    <div class="page" id="page-report">
+      <h1 class="page-title">採用レポート（月次）</h1>
+      <p class="page-sub">2026年4月度 / 全1,043候補者を対象</p>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">今月の面接実施数</div>
+          <div class="kpi-value">1,043 件</div>
+          <div class="kpi-delta up">▲ 前月比 +87件</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">合格率</div>
+          <div class="kpi-value">38%</div>
+          <div class="kpi-delta up">▲ 前月比 +2pt</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">内定承諾率</div>
+          <div class="kpi-value">25%</div>
+          <div class="kpi-delta down">▼ 前月比 -1pt</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">無断欠勤率</div>
+          <div class="kpi-value">12%</div>
+          <div class="kpi-delta up">▼ 前月比 -3pt（改善）</div>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <div class="chart-card">
+          <div class="chart-title">総合グレード分布</div>
+          <div class="chart-sub">候補者 1,043名の総合グレード内訳</div>
+          <div class="chart-wrap"><canvas id="chartGrade"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">合否判定の内訳</div>
+          <div class="chart-sub">合格 / 要再面接 / 不合格</div>
+          <div class="chart-wrap"><canvas id="chartRec"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">コンピテンシー別 平均スコア</div>
+          <div class="chart-sub">RS社事務職適性軸 (5点満点)</div>
+          <div class="chart-wrap"><canvas id="chartRadar"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">月別 内定承諾率の推移</div>
+          <div class="chart-sub">直近6ヶ月</div>
+          <div class="chart-wrap"><canvas id="chartTrend"></canvas></div>
+        </div>
+        <div class="chart-card full-card">
+          <div class="chart-title">応募経路別 合格率</div>
+          <div class="chart-sub">媒体別の応募者数と合格率の比較</div>
+          <div class="chart-wrap-tall"><canvas id="chartChannel"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== Page 3: Interviewer Analysis ========== -->
+    <div class="page" id="page-interviewer">
+      <h1 class="page-title">面接官分析</h1>
+      <p class="page-sub">19指標に基づく面接官別パフォーマンスレポート（4月度）</p>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">アクティブ面接官</div>
+          <div class="kpi-value">10 名</div>
+          <div class="kpi-delta">前月から変動なし</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">チーム平均スコア</div>
+          <div class="kpi-value">72.3 <span style="font-size:14px;color:#6b7280;font-weight:500">/ 100</span></div>
+          <div class="kpi-delta up">▲ 前月比 +3.1</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">スコア分散（バラつき）</div>
+          <div class="kpi-value">σ = 8.4</div>
+          <div class="kpi-delta down">▼ 前月比 -1.2（標準化進む）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">録画レビュー網羅率</div>
+          <div class="kpi-value">100%</div>
+          <div class="kpi-delta up">▲ AI自動評価で完全網羅</div>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <div class="chart-card full-card">
+          <div class="chart-title">面接官別 総合スコアランキング</div>
+          <div class="chart-sub">19指標の加重スコア（100点満点）</div>
+          <div class="rank-list" id="interviewer-rank"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">面接官 19指標 ヒートマップ（抜粋）</div>
+          <div class="chart-sub">縦：面接官 × 横：代表5指標</div>
+          <div class="chart-wrap"><canvas id="chartInterviewerHeat"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">指標別のチーム平均（前月比）</div>
+          <div class="chart-sub">19指標から代表5項目を表示</div>
+          <div class="chart-wrap"><canvas id="chartIndicatorTrend"></canvas></div>
+        </div>
+
+        <div class="chart-card full-card">
+          <div class="chart-title">🌟 注目面接官のプロファイル：佐藤さん</div>
+          <div class="chart-sub">総合スコア 84/100（チーム1位）</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 8px;">
+            <div>
+              <div class="section-title" style="margin-bottom: 10px;">強み（Top 3）</div>
+              <div class="score-item">
+                <div class="score-name">候補者の本音引き出し</div>
+                <div class="score-bar-bg"><div class="score-bar-fill" style="width:91%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+                <div class="score-value">91</div>
+              </div>
+              <div class="score-item">
+                <div class="score-name">アトラクト訴求</div>
+                <div class="score-bar-bg"><div class="score-bar-fill" style="width:85%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+                <div class="score-value">85</div>
+              </div>
+              <div class="score-item">
+                <div class="score-name">業務イメージ説明</div>
+                <div class="score-bar-bg"><div class="score-bar-fill" style="width:84%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+                <div class="score-value">84</div>
+              </div>
+              <div class="section-title" style="margin: 18px 0 10px;">改善余地</div>
+              <div class="score-item">
+                <div class="score-name">沈黙の使い方</div>
+                <div class="score-bar-bg"><div class="score-bar-fill" style="width:58%;background:linear-gradient(90deg,#fbbf24,#f59e0b)"></div></div>
+                <div class="score-value">58</div>
+              </div>
+              <div class="score-item">
+                <div class="score-name">クロージング質問</div>
+                <div class="score-bar-bg"><div class="score-bar-fill" style="width:62%;background:linear-gradient(90deg,#fbbf24,#f59e0b)"></div></div>
+                <div class="score-value">62</div>
+              </div>
+              <div class="score-item">
+                <div class="score-name">面接時間配分</div>
+                <div class="score-bar-bg"><div class="score-bar-fill" style="width:65%;background:linear-gradient(90deg,#fbbf24,#f59e0b)"></div></div>
+                <div class="score-value">65</div>
+              </div>
+            </div>
+            <div>
+              <div class="section-title" style="margin-bottom: 10px;">AI コーチング提案</div>
+              <div class="ai-summary">
+                <div class="ai-badge">✨ AIコーチによる自動生成</div>
+                <p><strong>1on1テーマ：「面接序盤10分の構造化」</strong><br><br>
+                沈黙を15秒待つ訓練 → 候補者の本音発話率 +18% との相関データあり。<br>
+                クロージング質問の幅を広げる：現在3パターンに固定 → Agent #4 の質問テンプレート活用を推奨。<br>
+                序盤の業務イメージ説明は強みなので、終盤のクロージングへ時間を再配分すると、内定承諾率 +5pt 程度の改善が期待できます。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== Page 4: Churn Prediction ========== -->
+    <div class="page" id="page-churn">
+      <h1 class="page-title">辞退予測</h1>
+      <p class="page-sub">時間帯別 辞退・無断欠勤予測 + 候補者別離脱リスク</p>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">予測辞退率（今週）</div>
+          <div class="kpi-value">14.2%</div>
+          <div class="kpi-delta down">▼ 前週比 -2.1pt</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">高リスク候補者</div>
+          <div class="kpi-value">17 名</div>
+          <div class="kpi-delta">うち 3名は緊急対応推奨</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">予測精度（直近30日）</div>
+          <div class="kpi-value">78%</div>
+          <div class="kpi-delta up">▲ 学習が進み精度向上中</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">先手リカバリー成功率</div>
+          <div class="kpi-value">42%</div>
+          <div class="kpi-delta up">▲ AI予兆検知 → 電話対応</div>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <div class="chart-card full-card">
+          <div class="chart-title">時間帯 × 曜日 辞退率ヒートマップ</div>
+          <div class="chart-sub">過去90日のデータから算出。色が濃いほど辞退率が高い</div>
+          <div id="heatmap"></div>
+          <div style="display:flex;gap:14px;margin-top:14px;font-size:11px;color:#6b7280;">
+            <span><span style="display:inline-block;width:14px;height:14px;background:#e0f2fe;border-radius:3px;vertical-align:middle;"></span> 〜5%</span>
+            <span><span style="display:inline-block;width:14px;height:14px;background:#7dd3fc;border-radius:3px;vertical-align:middle;"></span> 5〜10%</span>
+            <span><span style="display:inline-block;width:14px;height:14px;background:#0284c7;border-radius:3px;vertical-align:middle;"></span> 10〜20%</span>
+            <span><span style="display:inline-block;width:14px;height:14px;background:#f59e0b;border-radius:3px;vertical-align:middle;"></span> 20〜30%</span>
+            <span><span style="display:inline-block;width:14px;height:14px;background:#dc2626;border-radius:3px;vertical-align:middle;"></span> 30%超</span>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">本日の高リスク候補者アラート</div>
+          <div class="chart-sub">電話・SMS対応推奨</div>
+          <div class="alert-list">
+            <div class="alert-row high">
+              <div class="alert-icon high">!</div>
+              <div class="alert-text">
+                <strong>佐藤 みほ</strong>（火 10:00 面接予定）<br>
+                <small>無断欠勤リスク 87% / 前日連絡未読24時間 / 過去同条件で2回辞退</small>
+              </div>
+              <div class="alert-action">電話 →</div>
+            </div>
+            <div class="alert-row high">
+              <div class="alert-icon high">!</div>
+              <div class="alert-text">
+                <strong>田中 けんじ</strong>（水 14:00 面接予定）<br>
+                <small>無断欠勤リスク 82% / 通勤55分超 / 履歴書記入の不備</small>
+              </div>
+              <div class="alert-action">SMS →</div>
+            </div>
+            <div class="alert-row mid">
+              <div class="alert-icon mid">▲</div>
+              <div class="alert-text">
+                <strong>山本 ゆうこ</strong>（木 17:30 面接予定）<br>
+                <small>辞退リスク 64% / 17:30以降は辞退率2倍 / 前日リマインド未送</small>
+              </div>
+              <div class="alert-action">枠変更 →</div>
+            </div>
+            <div class="alert-row mid">
+              <div class="alert-icon mid">▲</div>
+              <div class="alert-text">
+                <strong>鈴木 たかし</strong>（金 11:00 面接予定）<br>
+                <small>辞退リスク 58% / 連絡先電話番号が不通</small>
+              </div>
+              <div class="alert-action">SMS →</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">辞退理由 トップ要因</div>
+          <div class="chart-sub">過去30日の辞退者を分析（n=124）</div>
+          <div class="chart-wrap"><canvas id="chartChurnReason"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== Page 5: Funnel ========== -->
+    <div class="page" id="page-funnel">
+      <h1 class="page-title">採用ファネル</h1>
+      <p class="page-sub">応募 → 入社 までの各ステージ転換率（4月度）</p>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">月間応募数</div>
+          <div class="kpi-value">2,800 名</div>
+          <div class="kpi-delta up">▲ 前月比 +180名</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">月間入社数</div>
+          <div class="kpi-value">73 名</div>
+          <div class="kpi-delta up">▲ 前月比 +9名</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">総合転換率（応募→入社）</div>
+          <div class="kpi-value">2.6%</div>
+          <div class="kpi-delta up">▲ 前月比 +0.2pt</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">充足リードタイム</div>
+          <div class="kpi-value">21 日</div>
+          <div class="kpi-delta down">▼ 前月比 -3日</div>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <div class="chart-card full-card">
+          <div class="chart-title">採用ファネル（4月度）</div>
+          <div class="chart-sub">RS社案件 ／ 各ステージの実績と転換率</div>
+          <div class="funnel" id="funnel"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">月次 ステージ別転換率推移</div>
+          <div class="chart-sub">直近6ヶ月の各ステージ転換率</div>
+          <div class="chart-wrap"><canvas id="chartFunnelTrend"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">改善示唆（AIサジェスト）</div>
+          <div class="chart-sub">aileadが各ステージの改善ポイントを抽出</div>
+          <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 10px;">
+            <div class="alert-row" style="border-left: 3px solid #3b82f6;">
+              <div class="alert-icon" style="background: #dbeafe; color: #1e40af;">①</div>
+              <div class="alert-text">
+                <strong>応募→一次選考 (50%)</strong>：無断欠勤予測アラートを徹底運用すれば +3pt 改善見込み<br>
+                <small>関連エージェント：パイプライン最適化（Agent #6）</small>
+              </div>
+            </div>
+            <div class="alert-row" style="border-left: 3px solid #10b981;">
+              <div class="alert-icon" style="background: #d1fae5; color: #065f46;">②</div>
+              <div class="alert-text">
+                <strong>面接→合格判定 (40%)</strong>：候補者×面接官マッチング最適化で +2〜5pt 改善余地<br>
+                <small>関連エージェント：候補者プロファイル × 面接官評価</small>
+              </div>
+            </div>
+            <div class="alert-row" style="border-left: 3px solid #f59e0b;">
+              <div class="alert-icon" style="background: #fef3c7; color: #b45309;">③</div>
+              <div class="alert-text">
+                <strong>内定→承諾 (25%) ← 最大改善余地</strong>：競合動向と離脱予兆検知で +2pt 改善期待<br>
+                <small>関連エージェント：離脱リスク検知 × 競合別アトラクト戦略</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== Page 6: Detail ========== -->
+    <div class="page" id="page-detail">
+      <div class="breadcrumb" onclick="backToList()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
+        候補者一覧に戻る
+      </div>
+      <h1 class="page-title" id="detail-title">個別候補者分析</h1>
+
+      <div class="detail-header">
+        <div class="detail-avatar" id="detail-avatar">山</div>
+        <div class="detail-info">
+          <div class="detail-name" id="detail-name">山田 けんた（応募番号: BS24-2604-0123）</div>
+          <div class="detail-meta">
+            <span>📅 面接日: 2026-04-28 14:00</span>
+            <span>👥 面接官: 佐藤</span>
+            <span>⏱ 面接時間: <span id="detail-time">38:24</span></span>
+            <span>🎤 候補者話者比率: <span id="detail-ratio">42.5%</span></span>
+            <span>📍 応募経路: <span>転職サイトA</span></span>
+            <span>💼 募集職種: <span>無期雇用派遣 / 一般事務</span></span>
+          </div>
+        </div>
+        <div style="text-align:center">
+          <div class="detail-grade" id="detail-grade">B+</div>
+          <div class="detail-grade-label">総合グレード</div>
+        </div>
+        <div style="text-align:center">
+          <div class="detail-grade" id="detail-score" style="color:#059669">3.8</div>
+          <div class="detail-grade-label">総合スコア</div>
+        </div>
+        <div style="text-align:center" id="detail-rec-wrap">
+          <span class="rec-pill rec-yes" style="font-size:14px;padding:6px 18px">合格</span>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+
+        <div class="chart-card full-card">
+          <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            AI サマリー
+          </div>
+          <div class="ai-summary">
+            <div class="ai-badge">✨ aileadによる自動生成</div>
+            <p>候補者は <strong>事務処理力・コミュニケーションで高いパフォーマンス</strong> を発揮。前職の一般事務（3年）から得た正確性・スピード感が面接の随所に表れており、繁忙期に複数の依頼が重なった際の優先順位設計エピソードを自発的に語れている点が高評価。
+            一方、<strong>PCスキル</strong> 軸では Excel の関数操作（VLOOKUP・ピボット）にやや不安があり、研修中にフォローが必要な可能性。
+            <strong>定着可能性</strong> は通勤30分以内・希望シフト一致・前職勤続3年と良好な指標が揃っており、長期勤務が期待できる。<br>
+            総合的には今月の合格者ボリュームゾーン上位40%に位置し、<strong>合格</strong> と判定。RS社の柔軟シフト制度・在宅可能環境・教育研修制度を内定後アトラクトで強調することを推奨。</p>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="section-title">RS社事務職適性スコア</div>
+          <div class="score-item">
+            <div class="score-name">定着可能性</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:80%"></div></div>
+            <div class="score-value">4.0</div>
+          </div>
+          <div class="score-item">
+            <div class="score-name">事務処理力</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:90%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+            <div class="score-value">4.5</div>
+          </div>
+          <div class="score-item">
+            <div class="score-name">PCスキル</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:60%;background:linear-gradient(90deg,#fbbf24,#f59e0b)"></div></div>
+            <div class="score-value">3.0</div>
+          </div>
+          <div class="score-item">
+            <div class="score-name">コミュニケーション</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:90%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+            <div class="score-value">4.5</div>
+          </div>
+          <div class="score-item">
+            <div class="score-name">ストレス耐性</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:70%"></div></div>
+            <div class="score-value">3.5</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="section-title">コンピテンシー レーダー（チーム平均比較）</div>
+          <div class="chart-wrap"><canvas id="chartCandidateRadar"></canvas></div>
+        </div>
+
+        <div class="chart-card full-card">
+          <div class="section-title">話者タイムライン</div>
+          <div class="timeline-track" id="speakerTimeline"></div>
+          <div class="timeline-scale">
+            <span>00:00</span><span>08:00</span><span>16:00</span><span>24:00</span><span>32:00</span><span>38:24</span>
+          </div>
+          <div class="timeline-legend">
+            <span><span class="legend-dot" style="background:#93c5fd"></span>面接官 (57.5%)</span>
+            <span><span class="legend-dot" style="background:#a7f3d0"></span>候補者 (42.5%)</span>
+            <span><span class="legend-dot" style="background:#e5e7eb"></span>無音 / 雑音</span>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="section-title">🌟 ハイライト（強み）</div>
+          <div class="highlight highlight-good">
+            <div class="highlight-time">⏱ 06:42 〜 08:15</div>
+            <span class="highlight-tag good">業務理解力</span>
+            <div class="highlight-text">面接官の業務説明に対し、要点を整理して「つまり、社内からの依頼を受けて、データ集計と書類作成を中心に対応する役割ということですね」と確認。理解度の高さが伝わった。</div>
+          </div>
+          <div class="highlight highlight-good">
+            <div class="highlight-time">⏱ 18:30 〜 20:05</div>
+            <span class="highlight-tag good">前職経験</span>
+            <div class="highlight-text">繁忙期の業務調整について具体例を自発的に共有：「月末締めで複数部署から依頼が重なった際、まず期限と工数を整理して優先順位を決めてから着手した」エピソード。</div>
+          </div>
+          <div class="highlight highlight-good">
+            <div class="highlight-time">⏱ 28:14 〜 29:30</div>
+            <span class="highlight-tag good">定着志向</span>
+            <div class="highlight-text">「長く働きたい」「研修制度がしっかりしているところに惹かれた」「ライフイベントを経ても続けやすい環境」と発言。離職理由も「会社規模が小さく成長機会が少なかった」と前向き。</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="section-title">⚠ 懸念ポイント</div>
+          <div class="highlight highlight-bad">
+            <div class="highlight-time">⏱ 12:08 〜 13:30</div>
+            <span class="highlight-tag bad">PCスキル</span>
+            <div class="highlight-text">「ExcelのVLOOKUP」「ピボットテーブル」の質問にやや戸惑い、明確に答えられず。基本的なPC操作の研修が必要な可能性。</div>
+          </div>
+          <div class="highlight highlight-bad">
+            <div class="highlight-time">⏱ 22:40 〜 23:18</div>
+            <span class="highlight-tag bad">通勤動線</span>
+            <div class="highlight-text">「電車の遅延が多い路線」を利用しており、稀に始業に遅れる可能性。本人も自覚あり、対策を相談する姿勢はあった。</div>
+          </div>
+          <div class="highlight highlight-bad">
+            <div class="highlight-time">⏱ 33:50 〜 34:30</div>
+            <span class="highlight-tag bad">逆質問</span>
+            <div class="highlight-text">逆質問の内容が「シフト・残業時間・有休」など条件面のみ。仕事内容や成長への興味の質問がなかった。</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="section-title">面接官コメント</div>
+          <div class="comment">
+            <div class="comment-head">
+              <div class="comment-avatar">佐</div>
+              <div class="comment-author">佐藤 （RS社案件 一次面接）</div>
+              <div class="comment-time">2026-04-28 14:42</div>
+            </div>
+            <div class="comment-text">前職経験が活きる事務処理・対応力は十分。定着志向も明確で長期勤務が期待できる。PCスキルは基本レベルだが、研修でカバー可能と判断。合格として推薦します。</div>
+          </div>
+          <div class="comment">
+            <div class="comment-head">
+              <div class="comment-avatar">a</div>
+              <div class="comment-author">ailead AI評価エージェント</div>
+              <div class="comment-time">2026-04-28 14:44</div>
+            </div>
+            <div class="comment-text">面接官評価と一致。事務処理力 4.5 / 定着可能性 4.0 / コミュニケーション 4.5 と高水準。PCスキルのみ要研修フォロー。RS社の合格基準（総合 3.5以上）を満たす。内定後アトラクトでは「教育研修制度」「シフト柔軟性」「在宅可能環境」の訴求を推奨。</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="section-title">頻出キーワード</div>
+          <div class="tag-row">
+            <span class="tag">事務処理 (12)</span>
+            <span class="tag">Excel (9)</span>
+            <span class="tag">チームワーク (7)</span>
+            <span class="tag">繁忙期 (6)</span>
+            <span class="tag">研修 (5)</span>
+            <span class="tag">シフト (5)</span>
+            <span class="tag">通勤 (4)</span>
+            <span class="tag">長期 (4)</span>
+            <span class="tag">前職 (3)</span>
+          </div>
+          <div class="section-title" style="margin-top:20px">発話の特徴</div>
+          <div class="score-item">
+            <div class="score-name">話速 (wpm)</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:55%"></div></div>
+            <div class="score-value">285</div>
+          </div>
+          <div class="score-item">
+            <div class="score-name">フィラー率</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:35%;background:#10b981"></div></div>
+            <div class="score-value">3.5%</div>
+          </div>
+          <div class="score-item">
+            <div class="score-name">敬語使用率</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:88%;background:#10b981"></div></div>
+            <div class="score-value">高</div>
+          </div>
+          <div class="score-item">
+            <div class="score-name">ポジティブ表現</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:72%"></div></div>
+            <div class="score-value">良</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ==== Dummy candidates (RS社向け) ==== */
+const candidates = [
+  { name: '山田 けんた_BS24-2604-0123', channel: '転職サイトA', grade: 'B+', total: 3.8, retention: 4.0, listening: 4.5, aptitude: 3.0, rec: '合格', risk: '低', time: '38:24' },
+  { name: '佐藤 みほ_BS24-2604-0124',  channel: '派遣登録',     grade: 'B-', total: 3.0, retention: 3.0, listening: 3.5, aptitude: 3.0, rec: '要再面接', risk: '高', time: '32:18' },
+  { name: '田中 けんじ_BS24-2604-0125', channel: '紹介',        grade: 'C',  total: 2.0, retention: 2.0, listening: 2.5, aptitude: 2.0, rec: '不合格', risk: '高', time: '28:42' },
+  { name: '鈴木 たかし_BS24-2604-0126', channel: '転職サイトA', grade: 'B+', total: 4.0, retention: 4.5, listening: 4.0, aptitude: 3.5, rec: '合格', risk: '中', time: '42:30' },
+  { name: '高橋 あおい_BS24-2604-0127', channel: 'Indeed',     grade: 'A',  total: 4.5, retention: 4.5, listening: 4.5, aptitude: 4.5, rec: '合格', risk: '低', time: '45:15' },
+  { name: '伊藤 ゆうた_BS24-2604-0128', channel: '転職サイトB', grade: 'B-', total: 3.0, retention: 3.5, listening: 3.0, aptitude: 3.0, rec: '要再面接', risk: '中', time: '35:08' },
+  { name: '渡辺 みき_BS24-2604-0129',  channel: '派遣登録',    grade: 'B+', total: 4.0, retention: 4.0, listening: 4.5, aptitude: 3.5, rec: '合格', risk: '低', time: '40:22' },
+  { name: '中村 さくら_BS24-2604-0130', channel: '転職サイトA', grade: 'B+', total: 3.8, retention: 4.0, listening: 4.0, aptitude: 3.5, rec: '合格', risk: '低', time: '37:50' },
+  { name: '小林 ひかる_BS24-2604-0131', channel: 'Indeed',     grade: 'B-', total: 3.0, retention: 3.0, listening: 3.5, aptitude: 2.5, rec: '要再面接', risk: '中', time: '33:14' },
+  { name: '山本 ゆうこ_BS24-2604-0132', channel: '転職サイトB', grade: 'B+', total: 4.0, retention: 4.5, listening: 4.0, aptitude: 3.5, rec: '合格', risk: '中', time: '41:08' },
+  { name: '森田 けい_BS24-2604-0133',   channel: '紹介',        grade: 'C',  total: 2.0, retention: 1.5, listening: 2.5, aptitude: 2.0, rec: '不合格', risk: '高', time: '24:32' },
+  { name: '石川 はるか_BS24-2604-0134', channel: '転職サイトA', grade: 'A',  total: 4.5, retention: 5.0, listening: 4.5, aptitude: 4.0, rec: '合格', risk: '低', time: '46:20' },
+  { name: '池田 だいき_BS24-2604-0135', channel: '派遣登録',    grade: 'B-', total: 3.0, retention: 3.0, listening: 3.0, aptitude: 3.0, rec: '要再面接', risk: '中', time: '34:45' },
+  { name: '岡田 みなみ_BS24-2604-0136', channel: 'Indeed',     grade: 'B+', total: 4.0, retention: 4.0, listening: 4.5, aptitude: 3.5, rec: '合格', risk: '低', time: '39:18' },
+];
+
+function renderCandidates() {
+  const tbody = document.getElementById('candidate-tbody');
+  tbody.innerHTML = candidates.map((c, idx) => {
+    const gradeClass = c.grade === 'A' ? 'grade-A' :
+                       c.grade === 'B+' ? 'grade-B-plus' :
+                       c.grade === 'B-' ? 'grade-B-minus' : 'grade-C';
+    const recClass = c.rec === '合格' ? 'rec-yes' :
+                     c.rec === '要再面接' ? 'rec-review' : 'rec-no';
+    const riskClass = c.risk === '低' ? 'rec-yes' : c.risk === '中' ? 'rec-review' : 'rec-no';
+    const scoreCls = v => v >= 4 ? 'score-good' : v >= 3 ? 'score-mid' : 'score-low';
+    return `<tr>
+      <td><span class="candidate-cell candidate-link" onclick="openDetail(${idx})">${c.name}<span class="ext-icon">↗</span></span></td>
+      <td>${c.channel}</td>
+      <td><span class="grade-pill ${gradeClass}">${c.grade}</span></td>
+      <td class="${scoreCls(c.total)}">${c.total.toFixed(1)}</td>
+      <td class="${scoreCls(c.retention)}">${c.retention.toFixed(1)}</td>
+      <td class="${scoreCls(c.listening)}">${c.listening.toFixed(1)}</td>
+      <td class="${scoreCls(c.aptitude)}">${c.aptitude.toFixed(1)}</td>
+      <td><span class="rec-pill ${recClass}">${c.rec}</span></td>
+      <td><span class="rec-pill ${riskClass}">${c.risk}</span></td>
+      <td>${c.time}</td>
+    </tr>`;
+  }).join('');
+}
+renderCandidates();
+
+function openDetail(idx) {
+  const c = candidates[idx];
+  document.getElementById('detail-name').textContent = c.name + '（応募番号）';
+  document.getElementById('detail-avatar').textContent = c.name.charAt(0);
+  document.getElementById('detail-grade').textContent = c.grade;
+  document.getElementById('detail-score').textContent = c.total.toFixed(1);
+  document.getElementById('detail-score').style.color =
+    c.total >= 4 ? '#059669' : c.total >= 3 ? '#d97706' : '#dc2626';
+  document.getElementById('detail-time').textContent = c.time;
+  const recClass = c.rec === '合格' ? 'rec-yes' : c.rec === '要再面接' ? 'rec-review' : 'rec-no';
+  document.getElementById('detail-rec-wrap').innerHTML =
+    `<span class="rec-pill ${recClass}" style="font-size:14px;padding:6px 18px">${c.rec}</span>`;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-detail').classList.add('active');
+  mockTabs.forEach(t => t.classList.remove('active'));
+  navItems.forEach(t => t.classList.remove('active'));
+  initCharts('detail');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function backToList() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-list').classList.add('active');
+  mockTabs[0].classList.add('active');
+  navItems[0].classList.add('active');
+}
+
+const mockTabs = document.querySelectorAll('.mock-tab');
+const navItems = document.querySelectorAll('.nav-item');
+function switchTab(key, btn, navIdx) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + key).classList.add('active');
+  mockTabs.forEach(t => t.classList.remove('active'));
+  navItems.forEach(t => t.classList.remove('active'));
+  if (btn) {
+    btn.classList.add('active');
+    const idx = Array.from(mockTabs).indexOf(btn);
+    if (navItems[idx]) navItems[idx].classList.add('active');
+  } else if (typeof navIdx === 'number') {
+    if (mockTabs[navIdx]) mockTabs[navIdx].classList.add('active');
+    if (navItems[navIdx]) navItems[navIdx].classList.add('active');
+  }
+  initCharts(key);
+}
+
+let chartsInit = {};
+function initCharts(key) {
+  if (key === 'report' && !chartsInit.report) {
+    drawReportCharts();
+    chartsInit.report = true;
+  }
+  if (key === 'interviewer' && !chartsInit.interviewer) {
+    renderInterviewerRank();
+    drawInterviewerCharts();
+    chartsInit.interviewer = true;
+  }
+  if (key === 'churn' && !chartsInit.churn) {
+    drawHeatmap();
+    drawChurnCharts();
+    chartsInit.churn = true;
+  }
+  if (key === 'funnel' && !chartsInit.funnel) {
+    drawFunnel();
+    drawFunnelCharts();
+    chartsInit.funnel = true;
+  }
+  if (key === 'detail' && !chartsInit.detail) {
+    drawDetailCharts();
+    drawTimeline();
+    chartsInit.detail = true;
+  }
+}
+
+function drawReportCharts() {
+  new Chart(document.getElementById('chartGrade'), {
+    type: 'doughnut',
+    data: {
+      labels: ['A', 'B+', 'B-', 'C'],
+      datasets: [{
+        data: [128, 312, 384, 219],
+        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'],
+        borderWidth: 0,
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+  });
+  new Chart(document.getElementById('chartRec'), {
+    type: 'doughnut',
+    data: {
+      labels: ['合格', '要再面接', '不合格'],
+      datasets: [{
+        data: [396, 234, 413],
+        backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+        borderWidth: 0,
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+  });
+  new Chart(document.getElementById('chartRadar'), {
+    type: 'radar',
+    data: {
+      labels: ['定着可能性', '事務処理力', 'PCスキル', 'コミュニケーション', 'ストレス耐性'],
+      datasets: [{
+        label: '全体平均',
+        data: [3.4, 3.6, 3.0, 3.8, 3.2],
+        backgroundColor: 'rgba(59,130,246,0.18)',
+        borderColor: '#3b82f6',
+        borderWidth: 2,
+        pointBackgroundColor: '#3b82f6'
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { r: { min: 0, max: 5, ticks: { stepSize: 1 } } },
+      plugins: { legend: { display: false } } }
+  });
+  new Chart(document.getElementById('chartTrend'), {
+    type: 'line',
+    data: {
+      labels: ['2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04'],
+      datasets: [{
+        label: '内定承諾率',
+        data: [22, 23, 21, 26, 26, 25],
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59,130,246,0.15)',
+        fill: true, tension: 0.35, pointRadius: 4
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { y: { min: 0, max: 60, ticks: { callback: v => v + '%' } } },
+      plugins: { legend: { display: false } } }
+  });
+  new Chart(document.getElementById('chartChannel'), {
+    type: 'bar',
+    data: {
+      labels: ['転職サイトA', '転職サイトB', 'Indeed', '派遣登録', '紹介', 'その他'],
+      datasets: [
+        { label: '応募者数', data: [820, 540, 480, 410, 320, 230], backgroundColor: '#93c5fd', yAxisID: 'y' },
+        { label: '合格率', data: [42, 38, 35, 36, 48, 30], backgroundColor: '#f59e0b', type: 'line',
+          borderColor: '#f59e0b', yAxisID: 'y2', tension: 0.3, pointRadius: 4 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: '応募者数' } },
+        y2: { beginAtZero: true, max: 70, position: 'right',
+              title: { display: true, text: '合格率(%)' }, grid: { drawOnChartArea: false } }
+      } }
+  });
+}
+
+/* ===== Interviewer ===== */
+const interviewers = [
+  { name: '佐藤さん', score: 84, count: 132, top: '本音引き出し' },
+  { name: '田中さん', score: 81, count: 118, top: 'アトラクト' },
+  { name: '鈴木さん', score: 78, count: 124, top: '業務説明' },
+  { name: '高橋さん', score: 75, count: 108, top: '傾聴力' },
+  { name: '伊藤さん', score: 74, count: 96,  top: '質問構造化' },
+  { name: '渡辺さん', score: 72, count: 102, top: '時間管理' },
+  { name: '中村さん', score: 69, count: 88,  top: 'クロージング' },
+  { name: '小林さん', score: 67, count: 79,  top: '雑談' },
+  { name: '加藤さん', score: 64, count: 73,  top: '基本対応' },
+  { name: '山本さん', score: 59, count: 64,  top: '─' },
+];
+function renderInterviewerRank() {
+  const container = document.getElementById('interviewer-rank');
+  if (!container) return;
+  container.innerHTML = interviewers.map((iv, i) => `
+    <div class="rank-row">
+      <div class="rank-num">#${i+1}</div>
+      <div class="rank-name">${iv.name}</div>
+      <div>
+        <div class="rank-bar-bg"><div class="rank-bar-fill" style="width:${iv.score}%"></div></div>
+        <div style="font-size:10px;color:#6b7280;margin-top:3px;">強み: ${iv.top}</div>
+      </div>
+      <div class="rank-score">${iv.score}<span style="color:#9ca3af;font-size:10px"> / 100</span></div>
+      <div class="rank-count">${iv.count}件</div>
+    </div>
+  `).join('');
+}
+function drawInterviewerCharts() {
+  new Chart(document.getElementById('chartInterviewerHeat'), {
+    type: 'bar',
+    data: {
+      labels: interviewers.slice(0, 5).map(i => i.name),
+      datasets: [
+        { label: '本音引き出し', data: [91, 78, 75, 88, 72], backgroundColor: '#3b82f6' },
+        { label: '質問構造化',   data: [82, 88, 79, 73, 91], backgroundColor: '#60a5fa' },
+        { label: 'アトラクト',   data: [85, 92, 71, 80, 68], backgroundColor: '#93c5fd' },
+        { label: '時間配分',     data: [65, 78, 84, 76, 82], backgroundColor: '#bfdbfe' },
+        { label: 'クロージング', data: [62, 70, 75, 72, 68], backgroundColor: '#dbeafe' },
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true, max: 100 } } }
+  });
+  new Chart(document.getElementById('chartIndicatorTrend'), {
+    type: 'bar',
+    data: {
+      labels: ['本音引き出し', '質問構造化', 'アトラクト', '時間配分', 'クロージング'],
+      datasets: [
+        { label: '前月平均', data: [70, 72, 74, 68, 65], backgroundColor: '#cbd5e1' },
+        { label: '今月平均', data: [76, 76, 77, 73, 70], backgroundColor: '#3b82f6' },
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true, max: 100 } } }
+  });
+}
+
+/* ===== Heatmap ===== */
+function drawHeatmap() {
+  const days = ['月', '火', '水', '木', '金', '土', '日'];
+  const hours = ['9-10','10-11','11-12','12-13','13-14','14-15','15-16','16-17','17-18','18-19','19-20'];
+  const data = [
+    [4, 6, 8, 5, 7, 10, 13, 15, 22, 28, 32],  // 月
+    [5, 7, 9, 6, 8, 11, 14, 18, 25, 30, 35],  // 火
+    [3, 5, 7, 5, 7, 9,  12, 14, 20, 26, 30],  // 水
+    [4, 6, 8, 6, 8, 10, 13, 16, 23, 29, 33],  // 木
+    [6, 8, 10, 7, 9, 12, 15, 19, 27, 35, 42], // 金
+    [12, 14, 16, 14, 18, 22, 26, 30, 38, 45, 50], // 土
+    [15, 18, 22, 20, 24, 28, 32, 36, 42, 50, 55]  // 日
+  ];
+  const colorOf = v => {
+    if (v < 5) return '#e0f2fe';
+    if (v < 10) return '#7dd3fc';
+    if (v < 20) return '#0284c7';
+    if (v < 30) return '#f59e0b';
+    return '#dc2626';
+  };
+  const heat = document.getElementById('heatmap');
+  let html = '<div class="heatmap">';
+  html += '<div></div>';
+  hours.forEach(h => html += `<div class="heatmap-label">${h}</div>`);
+  for (let d = 0; d < days.length; d++) {
+    html += `<div class="heatmap-row-label">${days[d]}</div>`;
+    for (let h = 0; h < hours.length; h++) {
+      const v = data[d][h];
+      html += `<div class="heatmap-cell" style="background:${colorOf(v)};" title="${days[d]} ${hours[h]} 辞退率 ${v}%">${v}%</div>`;
+    }
+  }
+  html += '</div>';
+  heat.innerHTML = html;
+}
+function drawChurnCharts() {
+  new Chart(document.getElementById('chartChurnReason'), {
+    type: 'bar',
+    data: {
+      labels: ['他社内定', '無断欠勤', '通勤距離', '希望条件不一致', '面接日時都合', 'その他'],
+      datasets: [{
+        label: '辞退理由 件数',
+        data: [38, 28, 22, 18, 12, 6],
+        backgroundColor: ['#3b82f6', '#dc2626', '#f59e0b', '#10b981', '#a78bfa', '#9ca3af']
+      }]
+    },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } } }
+  });
+}
+
+/* ===== Funnel ===== */
+function drawFunnel() {
+  const stages = [
+    { name: '応募',           value: 2800, conv: '─',     color: '#0066FF', width: 100 },
+    { name: '一次選考通過',    value: 1400, conv: '50%',   color: '#1A7AFF', width: 90 },
+    { name: '面接実施',        value: 1120, conv: '80%',   color: '#3490FF', width: 80 },
+    { name: '合格判定',        value: 448,  conv: '40%',   color: '#4FA8FF', width: 64 },
+    { name: '内定オファー',    value: 403,  conv: '90%',   color: '#7DBEFF', width: 56 },
+    { name: '承諾',            value: 101,  conv: '25%',   color: '#A1CDFF', width: 36 },
+    { name: '入社',            value: 73,   conv: '72%',   color: '#10B981', width: 28 },
+  ];
+  const f = document.getElementById('funnel');
+  f.innerHTML = stages.map(s => `
+    <div class="funnel-row">
+      <div class="funnel-stage">${s.name}</div>
+      <div class="funnel-bar" style="width:${s.width}%; background:${s.color};">
+        <span>${s.value.toLocaleString()} 名</span>
+        <span style="font-size:11px;opacity:0.9;">前ステージから ${s.conv}</span>
+      </div>
+      <div class="funnel-meta">${s.name === '応募' ? '' : ''}</div>
+    </div>
+  `).join('');
+}
+function drawFunnelCharts() {
+  new Chart(document.getElementById('chartFunnelTrend'), {
+    type: 'line',
+    data: {
+      labels: ['11月', '12月', '1月', '2月', '3月', '4月'],
+      datasets: [
+        { label: '応募→一次選考', data: [48, 49, 47, 50, 51, 50], borderColor: '#3b82f6', backgroundColor: 'transparent', tension: 0.3 },
+        { label: '面接→合格',     data: [36, 37, 35, 38, 39, 40], borderColor: '#10b981', backgroundColor: 'transparent', tension: 0.3 },
+        { label: '内定→承諾',     data: [22, 23, 21, 26, 26, 25], borderColor: '#f59e0b', backgroundColor: 'transparent', tension: 0.3 },
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true, max: 60, ticks: { callback: v => v + '%' } } } }
+  });
+}
+
+/* ===== Detail ===== */
+function drawDetailCharts() {
+  new Chart(document.getElementById('chartCandidateRadar'), {
+    type: 'radar',
+    data: {
+      labels: ['定着可能性', '事務処理力', 'PCスキル', 'コミュニ\nケーション', 'ストレス耐性'],
+      datasets: [
+        { label: '本候補者', data: [4.0, 4.5, 3.0, 4.5, 3.5],
+          backgroundColor: 'rgba(59,130,246,0.25)', borderColor: '#3b82f6', borderWidth: 2,
+          pointBackgroundColor: '#3b82f6' },
+        { label: '全体平均', data: [3.4, 3.6, 3.0, 3.8, 3.2],
+          backgroundColor: 'rgba(156,163,175,0.15)', borderColor: '#9ca3af', borderWidth: 1,
+          borderDash: [4, 4], pointBackgroundColor: '#9ca3af' }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { r: { min: 0, max: 5, ticks: { stepSize: 1 } } } }
+  });
+}
+function drawTimeline() {
+  const segs = [
+    { t: 'interviewer', w: 5 }, { t: 'candidate', w: 4 }, { t: 'silence', w: 1 },
+    { t: 'interviewer', w: 7 }, { t: 'candidate', w: 5 }, { t: 'interviewer', w: 4 },
+    { t: 'candidate', w: 6 }, { t: 'interviewer', w: 8 }, { t: 'candidate', w: 5 },
+    { t: 'silence', w: 1 }, { t: 'interviewer', w: 6 }, { t: 'candidate', w: 7 },
+    { t: 'interviewer', w: 5 }, { t: 'candidate', w: 4 }, { t: 'interviewer', w: 3 },
+    { t: 'candidate', w: 2 },
+  ];
+  const total = segs.reduce((s, x) => s + x.w, 0);
+  document.getElementById('speakerTimeline').innerHTML =
+    segs.map(s => `<div class="timeline-seg ${s.t}" style="width:${(s.w/total*100).toFixed(2)}%"></div>`).join('');
+}
+
+initCharts('list');
+</script>
+
+</body>
+</html>
